@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow">
+  <meta name="description" content="Web to Figma Local: локальный перенос веб-страниц из Chrome в Figma. Инструкция по установке расширения, импорту слоев и диагностике.">
+  <title>Web to Figma Local — перенос веб-страниц в Figma</title>
+  <style>
+    :root{color-scheme:light;--ink:#191a1d;--muted:#62656d;--line:#e4e6eb;--bg:#f7f8fa;--accent:#b9002d;--radius:18px}
+    *{box-sizing:border-box}
+    body{margin:0;color:var(--ink);background:white;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6}
+    a{color:var(--accent);text-underline-offset:3px}
+    a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+    .wrap{width:min(1080px,calc(100% - 48px));margin:auto}
+    header{border-bottom:1px solid var(--line)}
+    nav{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:20px 0}
+    .brand{font-weight:750;color:var(--ink);text-decoration:none;letter-spacing:-.03em}
+    .nav{display:flex;flex-wrap:wrap;gap:22px;font-size:14px}
+    .nav a{color:var(--muted);text-decoration:none}
+    .hero{padding:76px 0 50px}
+    .version{font-size:13px;font-weight:650;color:var(--muted)}
+    h1{font-size:clamp(38px,6vw,66px);line-height:1.08;letter-spacing:-.045em;max-width:790px;margin:12px 0 22px}
+    .lead{max-width:680px;color:var(--muted);font-size:clamp(17px,2vw,20px)}
+    .actions{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0}
+    .button{display:inline-block;background:var(--ink);color:white;padding:13px 22px;border-radius:10px;font-weight:600;text-decoration:none}
+    .button.secondary{background:white;border:1px solid var(--line);color:var(--ink)}
+    #repo-links[hidden]{display:none}
+    #repo-links{display:inline-flex;flex-wrap:wrap;gap:12px}
+    .flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);background:var(--bg);overflow:hidden;margin-top:44px}
+    .flow div{padding:24px}
+    .flow div+div{border-left:1px solid var(--line)}
+    .flow strong{display:block;font-size:19px}
+    .flow span{font-size:14px;color:var(--muted)}
+    section{padding:42px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
+    h2{font-size:clamp(25px,3vw,34px);line-height:1.25;letter-spacing:-.025em;margin:0 0 20px}
+    h3{margin:0 0 12px;font-size:20px;line-height:1.35}
+    p{margin:0 0 16px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .card{padding:24px;border:1px solid var(--line);border-radius:var(--radius)}
+    .card p{color:var(--muted);margin:0}
+    ol,ul{margin:10px 0;padding-left:23px}
+    li{padding-left:4px;margin:8px 0}
+    code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.86em;background:#f0f1f3;border-radius:5px;padding:2px 5px;overflow-wrap:anywhere}
+    pre{background:#f4f5f7;border:1px solid var(--line);border-radius:12px;padding:18px;overflow:auto;line-height:1.6}
+    pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}
+    .note{padding:18px 22px;background:var(--bg);border-left:3px solid #9297a1;border-radius:0 10px 10px 0;color:#464952}
+    footer{border-top:1px solid var(--line);padding:30px 0 42px;color:var(--muted);font-size:14px}
+    footer p{margin:6px 0}
+    @media(max-width:640px){.wrap{width:calc(100% - 32px)}nav{align-items:flex-start;flex-direction:column;gap:12px}.nav{gap:16px}.hero{padding:42px 0 32px}.grid,.flow{grid-template-columns:1fr}.flow div+div{border-left:0;border-top:1px solid var(--line)}.card{padding:20px}section{padding:32px 0}}
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Навигация по документации">
+      <a class="brand" href="#top">Web to Figma Local</a>
+      <div class="nav"><a href="#install">Установка</a><a href="#workflow">Импорт</a><a href="#limits">Ограничения</a><a href="#about">О проекте</a></div>
+    </nav>
+  </header>
+  <main class="wrap" id="top">
+    <div class="hero">
+      <div class="version">Версия 0.6.0 · Chrome + Figma Desktop</div>
+      <h1>Из браузера в Figma без сервиса конвертации</h1>
+      <p class="lead">Web to Figma Local сохраняет структуру веб-страницы в JSON-файл и переносит ее в Figma. Текст, простые фигуры и часть SVG можно редактировать после импорта.</p>
+      <div class="actions">
+        <a class="button" href="#install">Установка</a>
+        <span id="repo-links" hidden><a id="repo-link" class="button secondary">Репозиторий на GitHub</a></span>
+      </div>
+      <div class="flow" aria-label="Этапы переноса страницы">
+        <div><strong>Chrome</strong><span>Захват DOM и CSS-свойств</span></div>
+        <div><strong>.webfig.json</strong><span>Локальный файл с данными</span></div>
+        <div><strong>Figma</strong><span>Импорт и редактирование слоев</span></div>
+      </div>
+    </div>
+    <section>
+      <h2>Что умеет инструмент</h2>
+      <div class="grid">
+        <div class="card"><h3>Захват элементов</h3><p>Размеры, положение, текст, цвета, изображения и основные свойства CSS.</p></div>
+        <div class="card"><h3>Слои в Figma</h3><p>Редактируемый текст, простые фигуры и SVG. Сложные фоны могут переноситься растровыми слоями.</p></div>
+        <div class="card"><h3>Шрифты и диагностика</h3><p>Проверка доступных семейств и начертаний. Отчет об элементах, которые не удалось импортировать.</p></div>
+        <div class="card"><h3>Баннеры и фиксированные панели</h3><p>Захват видимого баннера отдельным изображением и возможность вынести закрепленные элементы в отдельный фрейм.</p></div>
+      </div>
+    </section>
+    <section id="install">
+      <h2>Установка</h2>
+      <p>Понадобятся Google Chrome и настольное приложение Figma. Скачайте проект в репозитории через <strong>Code → Download ZIP</strong> и распакуйте архив. Сборка через npm не требуется.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Расширение Chrome</h3>
+          <ol><li>Откройте <code>chrome://extensions/</code>.</li><li>Включите режим разработчика.</li><li>Нажмите Load unpacked / «Загрузить распакованное расширение».</li><li>Выберите папку <code>chrome-extension</code>.</li></ol>
+        </div>
+        <div class="card">
+          <h3>Плагин Figma</h3>
+          <ol><li>Откройте файл дизайна в Figma Desktop.</li><li>В меню Plugins откройте Development.</li><li>Выберите Import plugin from manifest.</li><li>Укажите <code>figma-plugin/manifest.json</code>.</li></ol>
+        </div>
+      </div>
+    </section>
+    <section id="workflow">
+      <h2>Как перенести страницу</h2>
+      <ol>
+        <li>Откройте страницу в Chrome и дождитесь загрузки содержимого.</li>
+        <li>Запустите расширение и при необходимости настройте параметры захвата.</li>
+        <li>Нажмите «Скачать страницу (.webfig.json)».</li>
+        <li>Запустите плагин в Figma и выберите сохраненный файл.</li>
+        <li>Проверьте доступность шрифтов и нажмите «Импортировать в Figma».</li>
+        <li>Проверьте полученные слои и предупреждения в отчете.</li>
+      </ol>
+      <p class="note">Для знакомства с форматом используйте готовый пример <code>examples/demo.webfig.json</code> из репозитория. Для тестирования захвата можно открыть <code>examples/demo.html</code> через локальный HTTP-сервер.</p>
+    </section>
+    <section>
+      <h2>Устройство проекта</h2>
+      <p>Расширение на Chrome Manifest V3 считывает DOM и вычисленные CSS-свойства. Для загрузки внешних изображений могут потребоваться дополнительные разрешения браузера. Figma Plugin API используется для создания слоев из локального файла.</p>
+      <pre><code>web-to-figma-local/
+├── chrome-extension/
+│   ├── manifest.json
+│   ├── capture.js
+│   ├── popup.js
+│   └── popup.html
+├── figma-plugin/
+│   ├── manifest.json
+│   ├── code.js
+│   └── ui.html
+└── examples/
+    ├── demo.html
+    └── demo.webfig.json</code></pre>
+      <p>Конвертация не требует отдельного внешнего сервиса. Используйте захват только для страниц и материалов, которые вы вправе обрабатывать. Не публикуйте экспортированные данные, содержащие личную или конфиденциальную информацию.</p>
+    </section>
+    <section id="limits">
+      <h2>Ограничения</h2>
+      <ul>
+        <li>Импорт не гарантирует точное визуальное совпадение с исходной страницей.</li>
+        <li>Некоторые CSS-эффекты, iframe, анимации и недоступные изображения могут отображаться иначе.</li>
+        <li>Сложные фоны и часть SVG импортируются в растровом виде. Баннер должен целиком помещаться в первом экране при его захвате отдельным изображением.</li>
+        <li>Если исходные шрифты отсутствуют, плагин подбирает доступную замену. Шрифты нужно устанавливать самостоятельно.</li>
+        <li>Файлы сторонних конвертеров, включая H2D, поддерживаются только для диагностики, не для импорта.</li>
+      </ul>
+      <p class="note">Синтаксис JavaScript проверен. Предыдущие функциональные тесты проводились в Chromium и на имитаторе Figma Plugin API. Полноценная проверка в Figma Desktop и на произвольных сайтах пока не подтверждена.</p>
+    </section>
+    <section>
+      <h2>Обновления и обратная связь</h2>
+      <p>В версии 0.6.0 добавлен захват видимого баннера отдельным изображением и улучшена обработка обрезанных элементов и ширины текста.</p>
+      <p>Для обновления замените файлы в папках расширения и плагина, перезагрузите расширение и заново запустите плагин. После обновления выполните новый захват.</p>
+      <p>При проблемах с импортом укажите версии Chrome и Figma, шаги воспроизведения и, если возможно, обезличенный пример файла в Issues репозитория.</p>
+    </section>
+    <section id="about">
+      <h2>О проекте</h2>
+      <p>Web to Figma Local разработан командой <a href="https://ekb.hi-stores.ru/">Hi Store</a> для внутренних задач по переносу веб-интерфейсов в Figma.</p>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap"><p>Web to Figma Local · Документация проекта</p><p>Версия 0.6.0</p></div>
+  </footer>
+  <script>
+    // Определяем адрес репозитория для стандартного project site на github.io.
+    // Ссылка на Hi Store находится прямо в статическом HTML и не зависит от JS.
+    (() => {
+      const match = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+      const project = location.pathname.split('/').filter(Boolean)[0];
+      if (!match || !project || !/^[a-z0-9_.-]+$/i.test(project) || /\.html$/i.test(project)) return;
+      document.getElementById('repo-link').href = 'https://github.com/' + match[1] + '/' + project;
+      document.getElementById('repo-links').hidden = false;
+    })();
+  </script>
+</body>
+</html>
